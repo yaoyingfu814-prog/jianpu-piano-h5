@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>琴语伴奏 · 简谱转钢琴伴奏与五线谱（初学者版）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" data-active-tab="practice">
+    <!-- 顶部精简状态栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="4" width="24" height="20" rx="4" fill="#1E1B18"/>
+            <rect x="5" y="7" width="4" height="14" rx="1" fill="#FAF7F2"/>
+            <rect x="10" y="7" width="4" height="14" rx="1" fill="#FAF7F2"/>
+            <rect x="15" y="7" width="4" height="14" rx="1" fill="#FAF7F2"/>
+            <rect x="20" y="7" width="3" height="14" rx="1" fill="#FAF7F2"/>
+            <rect x="7.8" y="7" width="2.8" height="8.5" rx="0.8" fill="#C48332"/>
+            <rect x="13" y="7" width="2.8" height="8.5" rx="0.8" fill="#C48332"/>
+            <rect x="18" y="7" width="2.6" height="8.5" rx="0.8" fill="#C48332"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>琴语伴奏 <em class="badge-beginner">初学者版</em></h1>
+          <span id="topbarSubtitle">🎵 练琴房 · 简谱对照五线谱与同步亮灯伴奏</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnPetMiniPill" class="icon-pill icon-pill--pet" type="button" title="去小熊屋看看">
+          <span id="miniPetEmoji">🐻</span>
+          <span id="miniPetLabel">Lv.1</span>
+        </button>
+        <button id="btnSyntaxHelp" class="icon-pill" type="button">写法</button>
+      </div>
+    </header>
+
+    <!-- ================= TAB 1：🎵 练琴房 ================= -->
+    <main id="tab-practice" class="tab-panel active" role="tabpanel">
+      <!-- 歌单横滑栏 -->
+      <section class="playlist-bar" aria-label="歌单切换">
+        <div class="playlist-header">
+          <span class="section-label">当前歌单 (<strong id="songCount">0</strong>首)</span>
+          <button id="btnGoCompose" class="text-btn" type="button">去录谱本编辑 →</button>
+        </div>
+        <div id="playlistChips" class="chip-scroll"></div>
+      </section>
+
+      <div class="panel-stack">
+        <!-- 小狗视觉搞破坏趣味横幅（仅小狗踩脚印/捣蛋时出现，不影响曲谱设置） -->
+        <div id="practicePrankBanner" class="prank-banner hidden">
+          <span id="practicePrankText">🐶 捣蛋小狗在琴键上踩了梅花脚印（不影响正常弹奏）</span>
+          <button id="btnGoCleanPrank" class="prank-banner-btn" type="button">去小熊屋收拾</button>
+        </div>
+
+        <!-- 五线谱对照预览 -->
+        <section class="card staff-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">五线谱对照预览</h2>
+              <p class="card-sub" id="staffSubtitle">钢琴双手大谱表 · 简谱对照 · 含歌词</p>
+            </div>
+            <div class="segmented" role="tablist">
+              <button id="modeGrand" class="seg-btn active" type="button">大谱表</button>
+              <button id="modeMelody" class="seg-btn" type="button">旋律谱</button>
+            </div>
+          </div>
+
+          <div class="label-bar">
+            <span class="label-bar-title">识谱提示：</span>
+            <div class="label-chips" id="noteLabelChips">
+              <button class="label-chip active" data-label="jianpu" type="button">简谱 123</button>
+              <button class="label-chip" data-label="solfege" type="button">唱名 DoReMi</button>
+              <button class="label-chip" data-label="pitch" type="button">音名 C4</button>
+              <button class="label-chip" data-label="none" type="button">关闭</button>
+            </div>
+          </div>
+
+          <div class="staff-stage" id="staffStage">
+            <div id="staffSvgContainer" class="staff-svg-wrap"></div>
+          </div>
+
+          <div class="export-staff-row">
+            <button id="btnSaveStaffPng" class="action-btn action-btn--dark" type="button">
+              <span>🖼️</span> 生成高清五线谱长图（长按保存）
+            </button>
+            <button id="btnPrintPdf" class="action-btn" type="button">
+              <span>📄</span> 打印 / PDF
+            </button>
+          </div>
+        </section>
+
+        <!-- 同步亮灯可视化钢琴键盘 -->
+        <section class="card keyboard-card">
+          <div class="card-head card-head--tight">
+            <div>
+              <h2 class="card-title">同步亮灯钢琴键盘</h2>
+              <p class="card-sub">播放自动亮灯指路，手指直接点键也能弹奏试音</p>
+            </div>
+            <div class="kb-legend">
+              <span><i class="legend-dot legend-dot--rh"></i>右手</span>
+              <span><i class="legend-dot legend-dot--lh"></i>左手</span>
+            </div>
+          </div>
+          <div class="piano-scroll" id="pianoScroll">
+            <div class="piano-wrap">
+              <div id="pianoKeyboard" class="piano-keyboard" aria-label="可视化钢琴键盘"></div>
+              <!-- 小狗踩脚印纯视觉装饰层（pointer-events: none 不影响弹奏） -->
+              <div id="pianoPawOverlay" class="piano-paw-overlay hidden" aria-hidden="true">
+                <span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 伴奏风格与初学者跟练助手 -->
+        <section class="card arrange-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">伴奏编曲与跟练助手</h2>
+              <p class="card-sub">预备拍 + 节拍器 + 慢速跟练，零基础也能跟得上</p>
+            </div>
+            <label class="switch-pill" title="关闭主旋律，只保留纯钢琴伴奏方便跟唱">
+              <input id="toggleBackingOnly" type="checkbox" />
+              <span class="switch-track"></span>
+              <span class="switch-label">纯伴奏</span>
+            </label>
+          </div>
+
+          <div class="practice-bar">
+            <div class="practice-toggles">
+              <label class="toggle-chip">
+                <input id="toggleCountIn" type="checkbox" checked />
+                <span>🥁 预备拍 (1-2-3-4)</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="toggleMetronome" type="checkbox" />
+                <span>⏱️ 节拍器</span>
+              </label>
+            </div>
+            <div class="speed-group" id="speedGroup" role="radiogroup" aria-label="跟练倍速">
+              <span class="speed-label">跟练速度</span>
+              <button class="speed-btn" data-rate="0.5" type="button">0.5x 极慢</button>
+              <button class="speed-btn" data-rate="0.75" type="button">0.75x 慢练</button>
+              <button class="speed-btn active" data-rate="1" type="button">1.0x 原速</button>
+            </div>
+          </div>
+
+          <div class="style-grid" id="styleGrid" role="radiogroup" aria-label="伴奏风格">
+            <button class="style-chip active" data-style="pop" type="button">
+              <strong>流行分解</strong>
+              <small>温暖抒情</small>
+            </button>
+            <button class="style-chip" data-style="block" type="button">
+              <strong>柱式和弦</strong>
+              <small>沉稳合唱</small>
+            </button>
+            <button class="style-chip" data-style="alberti" type="button">
+              <strong>阿尔贝蒂</strong>
+              <small>清亮古典</small>
+            </button>
+            <button class="style-chip" data-style="waltz" type="button">
+              <strong>三拍华尔兹</strong>
+              <small>摇曳圆舞</small>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= TAB 2：✏️ 录谱本 ================= -->
+    <main id="tab-compose" class="tab-panel" role="tabpanel">
+      <div class="panel-stack">
+        <section class="card input-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">初学者点选录谱与歌单编辑</h2>
+              <p class="card-sub">点数字键即刻发声并写入简谱，写完一键去练琴房试听</p>
+            </div>
+            <button id="btnAddSong" class="ghost-btn" type="button">+ 新建曲目</button>
+          </div>
+
+          <!-- 歌单切换镜像 -->
+          <div id="composePlaylistChips" class="chip-scroll chip-scroll--mb"></div>
+
+          <!-- 点选简谱小键盘 -->
+          <div class="keypad-box" aria-label="初学者点选简谱小键盘">
+            <div class="keypad-row keypad-row--notes">
+              <button class="kp-btn kp-btn--note" type="button" data-note="1"><strong>1</strong><small>Do</small></button>
+              <button class="kp-btn kp-btn--note" type="button" data-note="2"><strong>2</strong><small>Re</small></button>
+              <button class="kp-btn kp-btn--note" type="button" data-note="3"><strong>3</strong><small>Mi</small></button>
+              <button class="kp-btn kp-btn--note" type="button" data-note="4"><strong>4</strong><small>Fa</small></button>
+              <button class="kp-btn kp-btn--note" type="button" data-note="5"><strong>5</strong><small>Sol</small></button>
+              <button class="kp-btn kp-btn--note" type="button" data-note="6"><strong>6</strong><small>La</small></button>
+              <button class="kp-btn kp-btn--note" type="button" data-note="7"><strong>7</strong><small>Si</small></button>
+              <button class="kp-btn kp-btn--rest" type="button" data-note="0"><strong>0</strong><small>休止</small></button>
+            </div>
+            <div class="keypad-row keypad-row--mods">
+              <button class="kp-btn kp-btn--mod" type="button" data-insert="'">高八度 '</button>
+              <button class="kp-btn kp-btn--mod" type="button" data-insert=",">低八度 ,</button>
+              <button class="kp-btn kp-btn--mod" type="button" data-insert=" -">延长 -</button>
+              <button class="kp-btn kp-btn--mod" type="button" data-insert="/">半拍 /</button>
+              <button class="kp-btn kp-btn--mod" type="button" data-insert=".">附点 .</button>
+              <button class="kp-btn kp-btn--mod" type="button" data-insert=" | ">小节 |</button>
+              <button class="kp-btn kp-btn--mod kp-btn--danger" type="button" data-action="backspace">⌫ 删</button>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <label class="meta-field">
+              <span>调号</span>
+              <select id="selectKey">
+                <option value="C">1 = C</option>
+                <option value="G">1 = G</option>
+                <option value="F">1 = F</option>
+                <option value="D">1 = D</option>
+                <option value="Bb">1 = Bb</option>
+                <option value="A">1 = A</option>
+                <option value="Eb">1 = Eb</option>
+                <option value="E">1 = E</option>
+                <option value="Ab">1 = Ab</option>
+                <option value="B">1 = B</option>
+                <option value="Db">1 = Db</option>
+                <option value="Gb">1 = Gb</option>
+              </select>
+            </label>
+            <label class="meta-field">
+              <span>拍号</span>
+              <select id="selectTime">
+                <option value="4/4">4/4 拍</option>
+                <option value="3/4">3/4 拍</option>
+                <option value="2/4">2/4 拍</option>
+                <option value="6/8">6/8 拍</option>
+              </select>
+            </label>
+            <label class="meta-field">
+              <span>原速 <strong id="bpmVal">88</strong></span>
+              <input id="rangeBpm" type="range" min="48" max="168" value="88" />
+            </label>
+          </div>
+
+          <div class="editor-toolbar">
+            <span class="editor-hint">一行简谱，下一行写对应歌词（多首歌用 <code>---</code> 分隔）</span>
+            <button id="btnClearEditor" class="mini-btn" type="button">清空</button>
+          </div>
+          <textarea id="jianpuInput" class="jianpu-textarea" rows="8" spellcheck="false" placeholder="例如：
+# 小星星
+1=C 4/4 BPM=96
+1 1 5 5 | 6 6 5 - |
+一 闪 一 闪 亮 晶 晶"></textarea>
+
+          <div class="editor-footer">
+            <span id="parseSummary" class="parse-summary">已解析 0 小节 · 0 个音符</span>
+            <button id="btnParseApply" class="primary-btn primary-btn--sm" type="button">保存并去练琴房 →</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= TAB 3：🐻 小熊屋（成长体系） ================= -->
+    <main id="tab-pet" class="tab-panel" role="tabpanel">
+      <div class="panel-stack">
+        <!-- 宠物主场景卡片 -->
+        <section class="card pet-stage-card" id="petStageCard">
+          <div class="pet-header-row">
+            <div>
+              <h2 class="card-title" id="petTitle">🐻 见习小熊的琴房</h2>
+              <p class="card-sub" id="petStatusSub">每天坚持练琴，小熊就会升级解锁新装扮哦</p>
+            </div>
+            <div class="pet-stats-pills">
+              <span class="stat-pill">🍯 <strong id="petHoney">2</strong></span>
+              <span class="stat-pill">🔥 <strong id="petStreak">0</strong>天</span>
+            </div>
+          </div>
+
+          <!-- 绘本风小熊 / 捣蛋小狗动态舞台 -->
+          <div class="pet-scene" id="petScene">
+            <div id="petIllustration" class="pet-illustration"></div>
+            <div class="pet-speech" id="petSpeech">「主人今天想弹哪一首呀？我在钢琴边等你！」</div>
+          </div>
+
+          <!-- 成长进度条（小熊在）或 召回诚意条（小狗代班） -->
+          <div id="bearProgressBox" class="pet-meter-box">
+            <div class="pet-meter-head">
+              <span id="petLevelBadge">Lv.1 见习小熊</span>
+              <span id="petExpText">0 / 60 音符经验</span>
+            </div>
+            <div class="pet-meter-bar">
+              <div id="petExpFill" class="pet-meter-fill"></div>
+            </div>
+            <div class="pet-meter-foot">
+              <span id="petAccessoryText">装扮：无装扮</span>
+              <button id="btnFeedBear" class="pet-action-btn" type="button">🍯 喂蜂蜜 (+12经验)</button>
+            </div>
+          </div>
+
+          <div id="dogReturnBox" class="pet-meter-box pet-meter-box--dog hidden">
+            <div class="pet-meter-head">
+              <span>📮 呼唤小熊回家 · 学习诚意值</span>
+              <strong id="petReturnText">0%</strong>
+            </div>
+            <div class="pet-meter-bar">
+              <div id="petReturnFill" class="pet-meter-fill pet-meter-fill--dog"></div>
+            </div>
+            <div class="pet-meter-foot">
+              <span>多去练琴房完成任务，小熊看到你的努力就会回来！</span>
+              <button id="btnGoPracticeForBear" class="pet-action-btn pet-action-btn--dark" type="button">去练琴唤回小熊</button>
+            </div>
+          </div>
+
+          <!-- 小狗捣蛋破坏互动条（仅小狗搞破坏时显示） -->
+          <div id="dogPrankCard" class="dog-prank-card hidden">
+            <div class="dog-prank-head">
+              <strong id="dogPrankTitle">🐾 小狗搞破坏啦！</strong>
+              <span class="dog-prank-badge">纯视觉捣蛋</span>
+            </div>
+            <p id="dogPrankDesc" class="dog-prank-desc"></p>
+            <button id="btnCleanPrank" class="pet-action-btn pet-action-btn--gold" type="button">🧹 收拾并顺毛</button>
+          </div>
+        </section>
+
+        <!-- 小熊信箱（出走后不定时寄信） -->
+        <section class="card mailbox-card">
+          <div class="card-head card-head--tight">
+            <div>
+              <h2 class="card-title">📮 小熊的来信信箱 <span id="unreadBadge" class="unread-badge hidden">0</span></h2>
+              <p class="card-sub">小熊离家旅行期间会时不时给你寄来明信片</p>
+            </div>
+          </div>
+          <div id="mailboxList" class="mailbox-list"></div>
+        </section>
+
+        <!-- 今日练琴成长任务 -->
+        <section class="card tasks-card">
+          <div class="card-head card-head--tight">
+            <div>
+              <h2 class="card-title">🎯 今日初学者练琴任务</h2>
+              <p class="card-sub">去练琴房/录谱本真实操作即可自动打卡领奖励</p>
+            </div>
+          </div>
+          <div id="dailyTaskList" class="task-list"></div>
+        </section>
+
+        <!-- 琴房动态日志 + 剧情体验模拟器 -->
+        <section class="card sim-card">
+          <div class="card-head card-head--tight">
+            <div>
+              <h2 class="card-title">⏩ 剧情体验模拟（测试工具）</h2>
+              <p class="card-sub">不用真的等好几天，点这里立刻体验出走、收信与小狗捣蛋</p>
+            </div>
+          </div>
+          <div class="sim-btn-row">
+            <button id="btnSimSkipDay" class="sim-btn" type="button">📅 模拟1天未练琴</button>
+            <button id="btnSimLetter" class="sim-btn" type="button">📮 触发小熊寄信</button>
+            <button id="btnSimPrank" class="sim-btn" type="button">🐶 触发小狗捣蛋</button>
+          </div>
+          <div id="petLogList" class="pet-log-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= TAB 4：🧪 实验舱（待开发 · 试体验） ================= -->
+    <main id="tab-labs" class="tab-panel" role="tabpanel">
+      <div class="panel-stack">
+        <section class="card labs-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">🧪 待开发功能 · 开放试体验</h2>
+              <p class="card-sub">以下功能仍在持续打磨或受微信环境限制，直接点击即可提前试用</p>
+            </div>
+            <button id="btnAiConfig" class="icon-pill icon-pill--accent" type="button">
+              <span class="dot" id="aiStatusDot"></span>接口配置
+            </button>
+          </div>
+
+          <div id="ocrStatusBox" class="ocr-status hidden">
+            <img id="ocrThumb" class="ocr-thumb" alt="待识别简谱预览" />
+            <div class="ocr-info">
+              <div id="ocrStatusText" class="ocr-text">正在压缩并识别简谱与歌词…</div>
+              <div class="ocr-bar"><div id="ocrBarFill" class="ocr-bar-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="labs-list">
+            <div class="lab-item">
+              <div class="lab-item-head">
+                <strong>📷 拍照 / 传图 AI 识谱</strong>
+                <span class="lab-tag">待开发 · 可试体验</span>
+              </div>
+              <p class="lab-desc">需自备视觉大模型 API Key（支持免费额度），识别结果会自动导入「录谱本」并支持手校。</p>
+              <div class="lab-actions">
+                <label class="lab-btn lab-btn--primary" for="cameraInput">📷 拍照试体验</label>
+                <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+                <label class="lab-btn" for="albumInput">🖼️ 相册选图试体验</label>
+                <input id="albumInput" type="file" accept="image/*" hidden />
+              </div>
+            </div>
+
+            <div class="lab-item">
+              <div class="lab-item-head">
+                <strong>🎵 导出 WAV 钢琴音频文件</strong>
+                <span class="lab-tag">待开发 · 可试体验</span>
+              </div>
+              <p class="lab-desc">电脑与手机浏览器可直接下载；微信内置浏览器会拦截下载，需点右上角「在浏览器中打开」。</p>
+              <div class="lab-actions">
+                <button id="btnExportWav" class="lab-btn lab-btn--gold" type="button">立即试体验导出 WAV</button>
+              </div>
+            </div>
+
+            <div class="lab-item">
+              <div class="lab-item-head">
+                <strong>🎹 导出双轨 MIDI 乐谱文件</strong>
+                <span class="lab-tag">待开发 · 可试体验</span>
+              </div>
+              <p class="lab-desc">可导入库乐队、MuseScore 等软件继续编曲（微信内同样需系统浏览器下载）。</p>
+              <div class="lab-actions">
+                <button id="btnExportMidi" class="lab-btn" type="button">立即试体验导出 MIDI</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 悬浮钢琴播放器（仅在「🎵 练琴房」显示，避免遮挡其他板块） -->
+    <section id="playerDock" class="player-dock" aria-label="钢琴伴奏播放器">
+      <div class="player-progress-wrap">
+        <div class="player-progress-bar">
+          <div id="playerProgressFill" class="player-progress-fill"></div>
+        </div>
+        <div class="player-meta-row">
+          <span id="playerNowTitle" class="player-song-name">未选择曲目</span>
+          <span id="playerTimeText" class="player-time">00:00 / 00:00</span>
+        </div>
+      </div>
+      <div class="player-controls">
+        <button id="btnStop" class="ctrl-btn" type="button" aria-label="停止并回到开头">⏮</button>
+        <button id="btnPlayPause" class="ctrl-btn ctrl-btn--play" type="button" aria-label="播放或暂停">▶ 试听钢琴伴奏</button>
+      </div>
+    </section>
+
+    <!-- 底部 4 大清晰独立功能区 TabBar -->
+    <nav class="bottom-tabs" role="tablist" aria-label="主功能板块切换">
+      <button class="tab-btn active" data-tab="practice" type="button" role="tab" aria-selected="true">
+        <span class="tab-icon">🎵</span>
+        <span class="tab-label">练琴房</span>
+      </button>
+      <button class="tab-btn" data-tab="compose" type="button" role="tab" aria-selected="false">
+        <span class="tab-icon">✏️</span>
+        <span class="tab-label">录谱本</span>
+      </button>
+      <button class="tab-btn" data-tab="pet" type="button" role="tab" aria-selected="false">
+        <span class="tab-icon" id="tabPetIcon">🐻</span>
+        <span class="tab-label">小熊屋</span>
+        <span id="tabPetDot" class="tab-red-dot hidden"></span>
+      </button>
+      <button class="tab-btn" data-tab="labs" type="button" role="tab" aria-selected="false">
+        <span class="tab-icon">🧪</span>
+        <span class="tab-label">实验舱</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 弹窗：阅读小熊来信 -->
+  <div id="modalLetter" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalLetterTitle">
+    <div class="modal-backdrop" data-close="modalLetter"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalLetterTitle">📮 小熊的明信片</h3>
+        <button class="modal-close" type="button" data-close="modalLetter">✕</button>
+      </div>
+      <div class="modal-body letter-paper">
+        <div class="letter-meta">
+          <span id="letterPlace">📍 蜂蜜小镇</span>
+          <span id="letterDate">2026-12-23</span>
+        </div>
+        <h4 id="letterSubject" class="letter-subject"></h4>
+        <p id="letterContent" class="letter-content"></p>
+        <div class="letter-sign">—— 惦记你练琴的小熊 <span id="letterSticker">🍯</span></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnLetterGoPractice" class="primary-btn" type="button">去练琴房弹一首给小熊听</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：微信长按保存五线谱高清长图 -->
+  <div id="modalImage" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalImageTitle">
+    <div class="modal-backdrop" data-close="modalImage"></div>
+    <div class="modal-sheet modal-sheet--tall">
+      <div class="modal-head">
+        <h3 id="modalImageTitle">长按下方五线谱图片保存到相册</h3>
+        <button class="modal-close" type="button" data-close="modalImage">✕</button>
+      </div>
+      <div class="modal-body modal-body--scroll">
+        <p class="wechat-tip">微信端可直接<strong>长按图片 → 保存到手机</strong>或发送给好友</p>
+        <img id="exportedStaffImg" class="exported-img" alt="生成的五线谱高清图片" />
+      </div>
+      <div class="modal-foot">
+        <a id="btnDownloadPngDirect" class="primary-btn" download="五线谱.png" href="#">直接下载 PNG 文件</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：AI 视觉识谱接口配置 -->
+  <div id="modalAiConfig" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalAiTitle">
+    <div class="modal-backdrop" data-close="modalAiConfig"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalAiTitle">配置拍照 AI 识谱接口（试体验）</h3>
+        <button class="modal-close" type="button" data-close="modalAiConfig">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          配置任意支持图片识别的 OpenAI 兼容接口（密钥仅保存在你的手机本地，不经过第三方服务器）。
+        </p>
+
+        <div class="preset-row">
+          <button class="preset-chip" type="button" data-preset="zhipu">智谱 GLM-4V (免费额度)</button>
+          <button class="preset-chip" type="button" data-preset="qwen">通义千问 Qwen-VL</button>
+          <button class="preset-chip" type="button" data-preset="silicon">硅基流动</button>
+          <button class="preset-chip" type="button" data-preset="openai">OpenAI GPT-4o</button>
+        </div>
+
+        <label class="form-field">
+          <span>API Base URL</span>
+          <input id="aiBaseUrl" type="url" placeholder="https://open.bigmodel.cn/api/paas/v4" />
+        </label>
+        <label class="form-field">
+          <span>模型名称 (Model)</span>
+          <input id="aiModel" type="text" placeholder="glm-4v-flash" />
+        </label>
+        <label class="form-field">
+          <span>API Key</span>
+          <input id="aiApiKey" type="password" placeholder="sk-... 或你的 API Key" />
+        </label>
+      </div>
+      <div class="modal-foot modal-foot--split">
+        <button id="btnClearAiConfig" class="ghost-btn" type="button">清除配置</button>
+        <button id="btnSaveAiConfig" class="primary-btn" type="button">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：简谱语法说明 -->
+  <div id="modalSyntax" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalSyntaxTitle">
+    <div class="modal-backdrop" data-close="modalSyntax"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalSyntaxTitle">简谱与歌单写法说明</h3>
+        <button class="modal-close" type="button" data-close="modalSyntax">✕</button>
+      </div>
+      <div class="modal-body syntax-body">
+        <ul>
+          <li><strong>最简单的方式</strong>：切到「✏️ 录谱本」，直接点数字键 <code>1~7</code> 边听边写！</li>
+          <li><strong>高/低八度</strong>：高八度加 <code>'</code>（如 <code>1'</code>），低八度加 <code>,</code>（如 <code>5,</code>）</li>
+          <li><strong>升降号</strong>：前置 <code>#</code> 或 <code>b</code>（如 <code>#4</code>、<code>b7</code>）</li>
+          <li><strong>时值</strong>：单音为 1 拍；<code>-</code> 延长 1 拍；<code>.</code> 附点；<code>(12)</code> 或 <code>1/</code> 为半拍</li>
+          <li><strong>指定和弦（可选）</strong>：音符前写 <code>[C]</code> <code>[Am]</code>，不写则自动智能配和弦</li>
+          <li><strong>歌词对齐</strong>：简谱行的<strong>下一行</strong>直接写歌词，系统按音符逐字对齐</li>
+          <li><strong>多首歌单</strong>：两首歌之间单独一行写 <code>---</code> 即可批量导入</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button class="primary-btn" type="button" data-close="modalSyntax">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 轻提示 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="songs.js"></script>
+  <script src="parser.js"></script>
+  <script src="piano-engine.js"></script>
+  <script src="staff-renderer.js"></script>
+  <script src="ocr-vision.js"></script>
+  <script src="pet-system.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
